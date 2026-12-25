@@ -1,0 +1,23 @@
+{
+  "name": "christmas-eve-smith-family-premiere",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3000",
+    "build": "next build",
+    "start": "npx --yes serve out -l 3000",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "hls.js": "^1.6.15",
+    "next": "^15.5.9",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.3",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "typescript": "^5.9.3"
+  }
+}
