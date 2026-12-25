@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
+import { assetPath } from "@/lib/content";
 
-const SOURCES = ["/video/playlist.m3u8", "/__cursor/assets/video/playlist.m3u8"];
+const PLAYLIST = assetPath("/video/playlist.m3u8");
+const POSTER = assetPath("/stills/hero_opening.jpg");
 
 export function FilmPlayer({ autoPlaySignal }: { autoPlaySignal: number }) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -16,42 +18,31 @@ export function FilmPlayer({ autoPlaySignal }: { autoPlaySignal: number }) {
     let hls: Hls | null = null;
     let cancelled = false;
 
-    async function attach(src: string) {
-      if (!video) return false;
-      if (video.canPlayType("application/vnd.apple.mpegurl")) {
-        video.src = src;
-        return true;
-      }
-      if (Hls.isSupported()) {
-        hls?.destroy();
-        hls = new Hls({
-          enableWorker: true,
-          lowLatencyMode: false,
-        });
-        hls.loadSource(src);
-        hls.attachMedia(video);
-        return true;
-      }
-      return false;
-    }
-
     async function start() {
-      for (const src of SOURCES) {
-        try {
-          const probe = await fetch(src, { method: "GET", cache: "no-store" });
-          if (!probe.ok) continue;
-          const ok = await attach(src);
-          if (!ok) {
-            setStatus("This browser cannot play the premiere stream.");
-            return;
-          }
-          if (!cancelled) setStatus("");
+      if (!video) return;
+      try {
+        const probe = await fetch(PLAYLIST, { method: "GET", cache: "no-store" });
+        if (!probe.ok) {
+          if (!cancelled) setStatus("The premiere stream could not be loaded.");
           return;
-        } catch {
-          continue;
         }
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          video.src = PLAYLIST;
+        } else if (Hls.isSupported()) {
+          hls = new Hls({
+            enableWorker: true,
+            lowLatencyMode: false,
+          });
+          hls.loadSource(PLAYLIST);
+          hls.attachMedia(video);
+        } else {
+          if (!cancelled) setStatus("This browser cannot play the premiere stream.");
+          return;
+        }
+        if (!cancelled) setStatus("");
+      } catch {
+        if (!cancelled) setStatus("The premiere stream could not be loaded.");
       }
-      if (!cancelled) setStatus("The premiere stream could not be loaded.");
     }
 
     void start();
@@ -77,7 +68,7 @@ export function FilmPlayer({ autoPlaySignal }: { autoPlaySignal: number }) {
           controls
           playsInline
           preload="metadata"
-          poster="/stills/hero_opening.jpg"
+          poster={POSTER}
           controlsList="nodownload"
         />
         {status ? <div className="player-status">{status}</div> : null}

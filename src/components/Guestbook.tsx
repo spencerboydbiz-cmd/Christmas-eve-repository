@@ -10,12 +10,40 @@ type Entry = {
   created_at: string;
 };
 
+const GUESTBOOK_KEY = "smith-premiere-guestbook";
+const REACTIONS_KEY = "smith-premiere-reactions";
+
 const emptyCounts: Record<ReactionId, number> = {
   heart: 0,
   tree: 0,
   tear: 0,
   cheers: 0,
 };
+
+function readEntries(): Entry[] {
+  try {
+    const raw = localStorage.getItem(GUESTBOOK_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Entry[];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function readCounts(): Record<ReactionId, number> {
+  try {
+    const raw = localStorage.getItem(REACTIONS_KEY);
+    if (!raw) return emptyCounts;
+    return { ...emptyCounts, ...(JSON.parse(raw) as Partial<Record<ReactionId, number>>) };
+  } catch {
+    return emptyCounts;
+  }
+}
+
+function cleanText(value: string, max: number) {
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
+}
 
 export function Guestbook() {
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -24,70 +52,54 @@ export function Guestbook() {
   const [message, setMessage] = useState("");
   const [website, setWebsite] = useState("");
   const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
-
-  async function refresh() {
-    const [guestRes, reactionRes] = await Promise.all([
-      fetch("/api/guestbook", { cache: "no-store" }),
-      fetch("/api/reactions", { cache: "no-store" }),
-    ]);
-    if (guestRes.ok) {
-      const data = (await guestRes.json()) as { entries: Entry[] };
-      setEntries(data.entries ?? []);
-    }
-    if (reactionRes.ok) {
-      const data = (await reactionRes.json()) as { counts: Record<ReactionId, number> };
-      setCounts({ ...emptyCounts, ...data.counts });
-    }
-  }
 
   useEffect(() => {
-    void refresh();
+    setEntries(readEntries());
+    setCounts(readCounts());
   }, []);
 
-  async function react(emoji: ReactionId) {
-    const response = await fetch("/api/reactions", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ emoji }),
-    });
-    if (response.ok) {
-      const data = (await response.json()) as { counts: Record<ReactionId, number> };
-      setCounts({ ...emptyCounts, ...data.counts });
-    }
+  function react(emoji: ReactionId) {
+    const next = { ...readCounts(), [emoji]: (readCounts()[emoji] ?? 0) + 1 };
+    localStorage.setItem(REACTIONS_KEY, JSON.stringify(next));
+    setCounts(next);
   }
 
-  async function onSubmit(event: FormEvent) {
+  function onSubmit(event: FormEvent) {
     event.preventDefault();
-    setSaving(true);
     setError("");
-    const response = await fetch("/api/guestbook", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name, message, website }),
-    });
-    const data = (await response.json().catch(() => ({}))) as { error?: string };
-    setSaving(false);
-    if (!response.ok) {
-      setError(data.error || "The guestbook could not save that note.");
+    if (cleanText(website, 80) !== "") return;
+    const cleanName = cleanText(name, 60);
+    const cleanMessage = cleanText(message, 500);
+    if (!cleanName || !cleanMessage) {
+      setError("Please add your name and a message.");
       return;
     }
+    const next: Entry[] = [
+      {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        name: cleanName,
+        message: cleanMessage,
+        created_at: new Date().toISOString(),
+      },
+      ...readEntries(),
+    ].slice(0, 100);
+    localStorage.setItem(GUESTBOOK_KEY, JSON.stringify(next));
+    setEntries(next);
     setName("");
     setMessage("");
-    await refresh();
   }
 
   return (
     <div className="guestbook-panel">
       <div>
-        <p className="section-lead">Tap a reaction for the premiere. Counts stay with the family page after a reload.</p>
+        <p className="section-lead">Tap a reaction for the premiere. Counts stay with this page after a reload.</p>
         <div className="reaction-row">
           {REACTIONS.map((reaction) => (
             <button
               key={reaction.id}
               className="reaction-btn"
               type="button"
-              onClick={() => void react(reaction.id)}
+              onClick={() => react(reaction.id)}
               aria-label={`${reaction.label} reaction`}
             >
               <span aria-hidden="true">{reaction.emoji}</span>
@@ -95,7 +107,7 @@ export function Guestbook() {
             </button>
           ))}
         </div>
-        <form className="guest-form" onSubmit={(event) => void onSubmit(event)}>
+        <form className="guest-form" onSubmit={onSubmit}>
           <label>
             Your name
             <input
@@ -120,8 +132,8 @@ export function Guestbook() {
             <input value={website} onChange={(event) => setWebsite(event.target.value)} tabIndex={-1} autoComplete="off" />
           </label>
           {error ? <p className="form-error">{error}</p> : null}
-          <button className="gold-btn" type="submit" disabled={saving}>
-            {saving ? "Saving…" : "Sign the guestbook"}
+          <button className="gold-btn" type="submit">
+            Sign the guestbook
           </button>
         </form>
       </div>

@@ -14,6 +14,8 @@ const sans = Outfit({
   variable: "--font-sans",
 });
 
+const OG_IMAGE = "https://spencerboydbiz-cmd.github.io/Christmas-eve-repository/stills/closing_poster.jpg";
+
 export const metadata: Metadata = {
   title: "Christmas Eve — The Smith Family Premiere",
   description:
@@ -29,13 +31,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           property="og:description"
           content="A Smith Family documentary premiere. Filmed on December 24, 2026. In honor of Bill & Peggy Smith."
         />
-        <meta property="og:image" content="/stills/closing_poster.jpg" />
+        <meta property="og:image" content={OG_IMAGE} />
         <meta property="og:image:alt" content="The Smith Family Merry Christmas premiere poster" />
         <meta property="og:type" content="website" />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content="Christmas Eve — The Smith Family Premiere" />
-        <meta name="twitter:image" content="/stills/closing_poster.jpg" />
-        <link rel="icon" href="/favicon.ico" />
+        <meta name="twitter:image" content={OG_IMAGE} />
+        <link rel="icon" href="/Christmas-eve-repository/favicon.ico" />
       </head>
       <body className={`${serif.variable} ${sans.variable}`}>{children}</body>
     </html>

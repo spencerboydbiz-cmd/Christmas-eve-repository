@@ -4,5 +4,4 @@ node_modules/
 out/
 *.log
 .DS_Store
-public/video/
 public/__cursor/assets/

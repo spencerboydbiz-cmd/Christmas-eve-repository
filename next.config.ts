@@ -1,15 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["@electric-sql/pglite"],
-  async rewrites() {
-    return [
-      {
-        source: "/video/:path*",
-        destination: "/__cursor/assets/video/:path*",
-      },
-    ];
-  },
+  output: "export",
+  basePath: "/Christmas-eve-repository",
+  assetPrefix: "/Christmas-eve-repository/",
+  images: { unoptimized: true },
+  trailingSlash: true,
 };
 
 export default nextConfig;

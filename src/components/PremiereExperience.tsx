@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ALBUM_PHOTOS, ARCHIVE_PHOTOS, CAST } from "@/lib/content";
+import { ALBUM_PHOTOS, ARCHIVE_PHOTOS, CAST, assetPath } from "@/lib/content";
 import { FilmPlayer } from "@/components/FilmPlayer";
 import { Guestbook } from "@/components/Guestbook";
 import { Lightbox, type LightboxPhoto } from "@/components/Lightbox";
@@ -33,7 +33,7 @@ export function PremiereExperience() {
       </nav>
 
       <header className="hero" id="top">
-        <img className="hero-image" src="/stills/hero_opening.jpg" alt="Peggy Smith, Memaw, on Christmas Eve" />
+        <img className="hero-image" src={assetPath("/stills/hero_opening.jpg")} alt="Peggy Smith, Memaw, on Christmas Eve" />
         <div className="hero-vignette" />
         <div className="hero-copy">
           <p className="eyebrow">THE SMITH FAMILY • DECEMBER 24, 2026</p>
