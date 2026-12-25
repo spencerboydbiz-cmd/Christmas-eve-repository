@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.pglite/
+out/
+*.log
+.DS_Store
+public/video/
+public/__cursor/assets/
